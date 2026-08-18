@@ -1,0 +1,195 @@
+[
+  {
+    "id": "exact-horlicks-500",
+    "label": "SAME_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    }
+  },
+  {
+    "id": "typo-horlicks",
+    "label": "SAME_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": "JAR",
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "HORLICKS CLASICC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": "JAR",
+      "variant": "CLASICC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    }
+  },
+  {
+    "id": "missing-barcode-similar",
+    "label": "SAME_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": null,
+      "barcode_status": "MISSING"
+    },
+    "b": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": null,
+      "barcode_status": "MISSING"
+    }
+  },
+  {
+    "id": "different-size",
+    "label": "DIFFERENT_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": "JAR",
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "HORLICKS CLASSIC MALT 1KG",
+      "normalized_brand": "HORLICKS",
+      "size": "1",
+      "unit": "KG",
+      "packaging": "JAR",
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986314",
+      "barcode_status": "VALID"
+    }
+  },
+  {
+    "id": "different-brand",
+    "label": "DIFFERENT_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "BOOST CLASSIC MALT 500G",
+      "normalized_brand": "BOOST",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": "8901058000001",
+      "barcode_status": "VALID"
+    }
+  },
+  {
+    "id": "chocolate-vs-plain",
+    "label": "DIFFERENT_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G JAR",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": "JAR",
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "HORLICKS CLASSIC MALT CHOCOLATE 500G JAR",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": "JAR",
+      "variant": "CLASSIC MALT CHOCOLATE",
+      "flavor": "CHOCOLATE",
+      "barcode": "8901030986308",
+      "barcode_status": "INVALID"
+    }
+  },
+  {
+    "id": "amul-vs-horlicks",
+    "label": "DIFFERENT_PRODUCT",
+    "a": {
+      "normalized_name": "HORLICKS CLASSIC MALT 500G",
+      "normalized_brand": "HORLICKS",
+      "size": "500",
+      "unit": "G",
+      "packaging": null,
+      "variant": "CLASSIC MALT",
+      "barcode": "8901030986307",
+      "barcode_status": "VALID"
+    },
+    "b": {
+      "normalized_name": "AMUL TAZA 500ML",
+      "normalized_brand": "AMUL",
+      "size": "500",
+      "unit": "ML",
+      "packaging": null,
+      "variant": "TAZA",
+      "barcode": "8901262090023",
+      "barcode_status": "INVALID"
+    }
+  },
+  {
+    "id": "same-name-different-barcode",
+    "label": "SAME_PRODUCT",
+    "a": {
+      "normalized_name": "NESTLE EVERYDAY 400G POUCH",
+      "normalized_brand": "NESTLE",
+      "size": "400",
+      "unit": "G",
+      "packaging": "POUCH",
+      "variant": "EVERYDAY",
+      "barcode": "8901058841234",
+      "barcode_status": "INVALID"
+    },
+    "b": {
+      "normalized_name": "NESTLE EVERYDAY 400G POUCH",
+      "normalized_brand": "NESTLE",
+      "size": "400",
+      "unit": "G",
+      "packaging": "POUCH",
+      "variant": "EVERYDAY",
+      "barcode": "8901058849999",
+      "barcode_status": "INVALID"
+    }
+  }
+]
