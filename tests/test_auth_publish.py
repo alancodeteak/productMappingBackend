@@ -61,7 +61,6 @@ def test_publish_service_writes_via_catalog_db(db):
             db,
             catalog,
             job.id,
-            role="owner",
             shop_id="c0000001-0000-4000-8000-000000000001",
         )
 

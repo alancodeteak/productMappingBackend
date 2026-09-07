@@ -9,6 +9,7 @@ CANONICAL_FIELDS = (
     "price",
     "brand",
     "category",
+    "size",
     "unit",
 )
 
@@ -52,6 +53,18 @@ COLUMN_ALIASES: dict[str, list[str]] = {
         "product category",
         "department",
         "group",
+    ],
+    "size": [
+        "size",
+        "qty",
+        "quantity",
+        "pack size",
+        "packsize",
+        "net weight",
+        "netweight",
+        "weight",
+        "unit size",
+        "unitsize",
     ],
     "unit": [
         "unit",

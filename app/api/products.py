@@ -79,6 +79,7 @@ def list_products(
                 Product.normalized_name.ilike(like),
                 Product.source_name.ilike(like),
                 Product.barcode.ilike(like),
+                Product.shop_barcode.ilike(like),
                 Product.original_barcode.ilike(like),
                 Product.brand.ilike(like),
             )

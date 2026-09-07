@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.matching.rules import (
     RECORD_STATUS_ACTIVE,
     RECORD_STATUS_DUPLICATE,
+    RECORD_STATUS_INVALID,
     RECORD_STATUS_MERGED,
     RECORD_STATUS_SEPARATE,
 )
@@ -121,13 +122,16 @@ def _undo_applied(db: Session, item: Suggestion, products: dict[str, Product], p
             )
             if log and log.original:
                 original.original_barcode = log.original
-                from app.services.barcode_service import parse_barcode_version
+                from app.services.barcode_service import derive_shop_barcode, parse_barcode_version
 
                 original.barcode_version = parse_barcode_version(log.original)
+                original.shop_barcode = derive_shop_barcode(log.original, original.barcode_version)
     elif item.kind == KIND_UNIDENTIFIED:
         product = products.get(item.target_product_id or "")
         if product:
             product.record_status = RECORD_STATUS_SEPARATE
+            if product.decision == "LEFT_OUT":
+                product.decision = None
     elif item.kind == KIND_LEADING_SYMBOL:
         product = products.get(item.target_product_id or "")
         if product:
@@ -157,7 +161,9 @@ def apply_accepted(db: Session, job_id: str) -> dict[str, int]:
             if item.status == SUGGESTION_ACCEPTED:
                 product.record_status = RECORD_STATUS_ACTIVE
             else:
-                product.record_status = RECORD_STATUS_SEPARATE
+                # Leave out of clean list after filtering Remove.
+                product.record_status = RECORD_STATUS_INVALID
+                product.decision = "LEFT_OUT"
             applied += 1
             item.status = SUGGESTION_APPLIED
             item.applied_at = datetime.utcnow()
@@ -249,6 +255,7 @@ def _apply_original_group(db: Session, original: Product, members: list[Product]
             original.barcode = newest.barcode
             original.barcode_version = newest.barcode_version
             original.original_barcode = newest.original_barcode or original.original_barcode
+            original.shop_barcode = newest.shop_barcode or original.shop_barcode
 
     for product in members:
         if product.id == original.id:

@@ -15,7 +15,7 @@ from app.matching.rules import (
 from app.models.cleaning_log import CleaningLog
 from app.models.product import Product
 from app.models.review import ReviewItem
-from app.services.barcode_service import strip_barcode_version
+from app.services.barcode_service import derive_shop_barcode, strip_barcode_version
 from app.services.catalog_fields import catalog_fields
 from app.services.clean_query import is_clean_product
 from app.services.statistics_service import compute_statistics
@@ -26,6 +26,7 @@ PRODUCT_COLUMNS = [
     "name",
     "normalized_name",
     "barcode",
+    "shop_barcode",
     "original_barcode",
     "barcode_status",
     "brand",
@@ -133,6 +134,8 @@ def write_clean_list(db: Session, job_id: str) -> Path:
                 "Brand": fields.brand,
                 "Product Name": fields.product_name,
                 "Barcode": product.barcode or strip_barcode_version(product.original_barcode),
+                "Shop barcode": product.shop_barcode
+                or derive_shop_barcode(product.original_barcode, product.barcode_version),
                 "Size": fields.size,
                 "Unit": fields.unit,
                 "Price": product.price,

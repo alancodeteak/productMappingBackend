@@ -43,6 +43,15 @@ def test_upload_process_review_export(client):
     names = {item["normalized_name"] for item in products["items"] if item["normalized_name"]}
     assert "HORLICKS CLASSIC MALT 500G" in names
 
+    versioned = next(
+        (item for item in products["items"] if item.get("original_barcode") and ": 1" in item["original_barcode"]),
+        None,
+    )
+    assert versioned is not None
+    assert versioned["barcode"] == "8901030986307"
+    assert versioned["shop_barcode"] == "8901030986307 : 1"
+    assert versioned["barcode_version"] == 1
+
     stats = client.get(f"/api/jobs/{job_id}/statistics").json()
     assert stats["total_records"] == products["total"]
 

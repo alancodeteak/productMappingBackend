@@ -11,7 +11,6 @@ TEST_DATA = Path(__file__).resolve().parent / "_tmp_data"
 TEST_DATA.mkdir(exist_ok=True)
 os.environ["DATA_DIR"] = str(TEST_DATA)
 os.environ["DATABASE_URL"] = f"sqlite:///{(TEST_DATA / 'test.db').as_posix()}"
-os.environ.setdefault("SECRET_KEY", "test-secret-key-for-jwt-signing-32b")
 os.environ.setdefault("CATALOG_DATABASE_URL", "")
 
 import pytest

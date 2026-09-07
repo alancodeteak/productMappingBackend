@@ -7,6 +7,21 @@ from app.models.product import Product
 
 CANONICAL_SIZE_UNITS = {"G", "KG", "ML", "L", "MG", "PC"}
 
+_COMBINED_UNIT_RE = re.compile(
+    r"^\s*(?P<size>\d+(?:\.\d+)?)\s*(?P<unit>G|KG|ML|L|MG|PC)S?\s*$",
+    re.IGNORECASE,
+)
+
+
+def parse_combined_size_unit(raw: str | None) -> tuple[str | None, str | None]:
+    """Split values like '60G' / '60 G' / '500ml' into (size, unit)."""
+    if not raw:
+        return None, None
+    m = _COMBINED_UNIT_RE.match(str(raw).strip())
+    if not m:
+        return None, None
+    return m.group("size"), m.group("unit").upper()
+
 
 @dataclass(frozen=True)
 class CatalogFields:
@@ -29,9 +44,32 @@ def catalog_fields(product: Product) -> CatalogFields:
 
     size = (product.size or "").strip()
     unit = (product.unit or "").strip().upper()
-    if not _measurement_is_valid(full_name, size, unit):
-        size = ""
-        unit = ""
+
+    # Recover when Unit column still holds a combined value like "60G".
+    if unit and unit not in CANONICAL_SIZE_UNITS:
+        parsed_size, parsed_unit = parse_combined_size_unit(unit)
+        if parsed_size and parsed_unit:
+            size = size or parsed_size
+            unit = parsed_unit
+
+    if size and size.upper() not in CANONICAL_SIZE_UNITS:
+        # Size may itself be "60G" if columns were swapped.
+        parsed_size, parsed_unit = parse_combined_size_unit(size)
+        if parsed_size and parsed_unit:
+            size = parsed_size
+            if not unit or unit not in CANONICAL_SIZE_UNITS:
+                unit = parsed_unit
+
+    # Keep numeric size + canonical unit even when not repeated in the name
+    # (Excel often stores Size/Unit in separate columns after splitting "60G").
+    if size and unit in CANONICAL_SIZE_UNITS:
+        try:
+            if float(size) <= 0:
+                size, unit = "", ""
+        except ValueError:
+            size, unit = "", ""
+    else:
+        size, unit = "", ""
 
     product_name = full_name
     if brand:
@@ -56,16 +94,4 @@ def catalog_fields(product: Product) -> CatalogFields:
         product_name=product_name or None,
         size=size or None,
         unit=unit or None,
-    )
-
-
-def _measurement_is_valid(name: str, size: str, unit: str) -> bool:
-    if not name or not size or unit not in CANONICAL_SIZE_UNITS:
-        return False
-    return bool(
-        re.search(
-            rf"(?<![\d.]){re.escape(size)}\s*{re.escape(unit)}(?:S)?\b",
-            name,
-            flags=re.IGNORECASE,
-        )
     )

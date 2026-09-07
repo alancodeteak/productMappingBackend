@@ -345,7 +345,8 @@ def test_unidentified_keep_and_remove(db):
     db.refresh(keep)
     db.refresh(drop)
     assert keep.record_status == "ACTIVE"
-    assert drop.record_status == "SEPARATE"
+    assert drop.record_status == "INVALID"
+    assert drop.decision == "LEFT_OUT"
 
 
 def test_undo_suggestion(db):

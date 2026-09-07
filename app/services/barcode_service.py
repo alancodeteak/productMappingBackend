@@ -48,6 +48,13 @@ def parse_barcode_version(original: str | None) -> int | None:
     return int(match.group("ver"))
 
 
+def derive_shop_barcode(original: str | None, version: int | None) -> str | None:
+    """Return the exact versioned shop code when Excel had a :n suffix."""
+    if version is None or not original:
+        return None
+    return original.strip()
+
+
 def strip_barcode_version(value: str | None) -> str | None:
     """Return the barcode number only, without a trailing :n shop version."""
     if not value:

@@ -19,6 +19,7 @@ class Product(Base):
     name: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     normalized_name: Mapped[str | None] = mapped_column(String(1024), nullable=True, index=True)
     barcode: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    shop_barcode: Mapped[str | None] = mapped_column(String(64), nullable=True)
     original_barcode: Mapped[str | None] = mapped_column(String(256), nullable=True)
     barcode_status: Mapped[str] = mapped_column(String(32), default="MISSING", index=True)
     barcode_version: Mapped[int | None] = mapped_column(Integer, nullable=True)

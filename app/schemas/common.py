@@ -43,6 +43,7 @@ class ProductOut(ORMModel):
     name: str | None = None
     normalized_name: str | None = None
     barcode: str | None = None
+    shop_barcode: str | None = None
     original_barcode: str | None = None
     barcode_status: str
     barcode_version: int | None = None
@@ -219,34 +220,27 @@ class CatalogShopOut(BaseModel):
     slug: str
 
 
-class LoginRequest(BaseModel):
-    shop_id: str
+class StaffLoginRequest(BaseModel):
     identifier: str
     password: str
+    shop_id: str | None = None
 
 
-class AuthUserOut(BaseModel):
+class StaffLoginUserOut(BaseModel):
     user_id: str
     shop_id: str
-    role: str
+    actor_type: str
+    role: str | None = None
     email: str | None = None
     phone: str | None = None
     display_name: str | None = None
     staff_login_code: int | None = None
 
 
-class AuthShopOut(BaseModel):
-    id: str
-    slug: str
-    name: str
-    status: str
-
-
-class LoginResponse(BaseModel):
+class StaffLoginResponse(BaseModel):
     token: str
-    token_type: str = "bearer"
-    user: AuthUserOut
-    shop: AuthShopOut
+    user: StaffLoginUserOut
+    shop: CatalogShopOut | None = None
 
 
 class PublishRequest(BaseModel):
@@ -268,3 +262,35 @@ class PublishResponse(BaseModel):
     activated: int
     skipped: int
     errors: list[PublishErrorOut] = Field(default_factory=list)
+
+
+class PreviewRequest(BaseModel):
+    shop_id: str
+
+
+class PreviewRowOut(BaseModel):
+    row_index: int
+    status: str
+    product_id: str | None = None
+    existing: dict[str, Any] | None = None
+    proposed: dict[str, Any]
+    price_diff: dict[str, int] | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
+class PreviewResponse(BaseModel):
+    preview_id: str
+    expires_at: str
+    total: int
+    to_create: int
+    to_update: int
+    unchanged: int
+    errors: int
+    price_increases: int
+    price_decreases: int
+    rows: list[PreviewRowOut] = Field(default_factory=list)
+
+
+class ConfirmRequest(BaseModel):
+    shop_id: str
+    preview_id: str

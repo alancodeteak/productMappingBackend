@@ -26,8 +26,8 @@ from app.models.cleaning_log import CleaningLog
 from app.models.job import Job
 from app.models.product import Product
 from app.services.attribute_service import extract_attributes
-from app.services.barcode_service import clean_barcode
-from app.services.catalog_fields import CANONICAL_SIZE_UNITS
+from app.services.barcode_service import clean_barcode, derive_shop_barcode
+from app.services.catalog_fields import CANONICAL_SIZE_UNITS, parse_combined_size_unit
 from app.services.cleaning_service import clean_text
 from app.services.excel_service import coerce_price, mapped_value, original_row_dict, read_tabular
 from app.services.matching_service import run_matching
@@ -117,6 +117,7 @@ def _build_product(
     original_barcode = barcode_result.original
     barcode_status = barcode_result.status
     barcode_changes = barcode_result.changes
+    shop_barcode = derive_shop_barcode(original_barcode, barcode_result.version)
 
     raw_brand = (
         None
@@ -135,11 +136,35 @@ def _build_product(
         else mapped_value(row, mapping, "unit")
     )
     unit_value, unit_changes = clean_text(raw_unit)
+    size_value: str | None = None
     if unit_value:
         unit_value = (settings.get("unit_map") or {}).get(unit_value, unit_value)
-        if unit_value not in CANONICAL_SIZE_UNITS:
+        combined_size, combined_unit = parse_combined_size_unit(unit_value)
+        if combined_size and combined_unit:
+            size_value = combined_size
+            unit_value = combined_unit
+            unit_changes.append(
+                f"Split combined unit into size={size_value} unit={unit_value}"
+            )
+        elif unit_value not in CANONICAL_SIZE_UNITS:
             unit_changes.append(f"Ignored unsupported unit: {unit_value}")
             unit_value = None
+
+    raw_size = (
+        None
+        if mapping.get("size") in (None, mapping.get("name"))
+        else mapped_value(row, mapping, "size")
+    )
+    if raw_size is not None and size_value is None:
+        cleaned_size, _size_changes = clean_text(raw_size)
+        if cleaned_size:
+            combined_size, combined_unit = parse_combined_size_unit(cleaned_size)
+            if combined_size and combined_unit:
+                size_value = combined_size
+                if not unit_value:
+                    unit_value = combined_unit
+            else:
+                size_value = cleaned_size
 
     price = coerce_price(mapped_value(row, mapping, "price"))
 
@@ -168,6 +193,7 @@ def _build_product(
         source_name=source_name,
         normalized_name=normalized_name,
         barcode=clean_code,
+        shop_barcode=shop_barcode,
         original_barcode=original_barcode,
         barcode_status=barcode_status,
         barcode_version=barcode_result.version,
@@ -177,8 +203,8 @@ def _build_product(
         category=category,
         variant=attrs.variant,
         flavor=attrs.flavor,
-        size=attrs.size,
-        unit=attrs.unit or unit_value,
+        size=size_value or attrs.size,
+        unit=unit_value or attrs.unit,
         packaging=attrs.packaging,
         price=price,
         original_data=original,

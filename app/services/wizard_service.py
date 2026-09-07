@@ -424,6 +424,7 @@ def _product_out_extra(product: Product) -> dict[str, Any]:
         "source_name": product.source_name,
         "normalized_name": product.normalized_name,
         "barcode": product.barcode,
+        "shop_barcode": product.shop_barcode,
         "original_barcode": product.original_barcode,
         "barcode_status": product.barcode_status,
         "barcode_version": product.barcode_version,

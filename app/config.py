@@ -40,7 +40,8 @@ DATABASE_URL = os.getenv(
 
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", 50 * 1024 * 1024))
 ALLOWED_EXTENSIONS = {".xlsx", ".xls", ".csv"}
-PREVIEW_ROWS = 20
+# Upload mapping screen only — full sheet is still processed on Start cleaning.
+PREVIEW_ROWS = 100
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
@@ -50,14 +51,13 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
-CATALOG_API_BASE_URL = os.getenv("CATALOG_API_BASE_URL", "http://localhost:3000").rstrip("/")
-CATALOG_API_TIMEOUT_SECONDS = float(os.getenv("CATALOG_API_TIMEOUT_SECONDS", "120"))
-# Shop catalog Postgres (login + publish). Keep separate from local SQLite workbench DB.
+# Shop catalog Postgres (publish). Keep separate from local SQLite workbench DB.
 CATALOG_DATABASE_URL = os.getenv("CATALOG_DATABASE_URL", "").strip()
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "720"))
-PUBLISH_ROLES = frozenset({"owner", "admin", "manager"})
-MAX_BULK_PUBLISH_ROWS = 5000
+
+# Admin server HTTP API (used to send clean products via bulk-upsert).
+CATALOG_API_BASE_URL = os.getenv("CATALOG_API_BASE_URL", "").strip()
+# Staff JWT (owner/admin/manager role) for the target shop.
+CATALOG_API_TOKEN = os.getenv("CATALOG_API_TOKEN", "").strip()
 
 
 def _parse_catalog_shops() -> list[dict[str, str]]:
